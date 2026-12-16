@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="description" content="Cut tracker for Meta Ray-Ban Display: see calories and protein left today, and log food, steps and morning weight.">
+<meta name="mrbd-web-app-capable" content="yes">
+<title>Cut tracker</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+<section id="home" class="screen" data-screen="home">
+  <div class="hero">
+    <div class="big" id="kLeft">2,200</div>
+    <div class="lbl" id="kLbl">kcal left</div>
+    <div class="bar"><i id="kBar"></i></div>
+    <div class="row2">
+      <div><b id="pLeft">180 g</b><span id="pLbl">protein left</span></div>
+      <div><b id="tgt">2,200</b><span>target</span></div>
+    </div>
+    <p class="meta" id="sub">No steps saved yet</p>
+  </div>
+  <nav class="rail">
+    <button class="btn primary" data-go="add">Add food</button>
+    <button class="btn" data-go="steps">Steps</button>
+    <button class="btn" data-go="weight">Weight</button>
+    <button class="btn" data-go="log">Log</button>
+  </nav>
+</section>
+
+<section id="add" class="screen hidden" data-screen="add">
+  <h1>Add food</h1>
+  <div class="form">
+    <label for="fName">Food</label><input id="fName" type="text" placeholder="e.g. chicken bowl" autocomplete="off">
+    <div class="two">
+      <div><label for="fK">Calories</label><input id="fK" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div><label for="fP">Protein g</label><input id="fP" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+    </div>
+  </div>
+  <div class="recent" id="recent"></div>
+  <nav class="rail"><button class="btn primary" id="addGo">Add</button></nav>
+</section>
+
+<section id="steps" class="screen hidden" data-screen="steps">
+  <h1>Steps today</h1>
+  <div class="form"><label for="sIn">Steps</label><input id="sIn" type="text" inputmode="numeric" placeholder="e.g. 8400" autocomplete="off"></div>
+  <p class="meta" id="sInfo"></p>
+  <nav class="rail"><button class="btn primary" id="sGo">Save steps</button></nav>
+</section>
+
+<section id="weight" class="screen hidden" data-screen="weight">
+  <h1>Morning weight</h1>
+  <div class="form"><label for="wIn">Pounds</label><input id="wIn" type="text" inputmode="decimal" placeholder="e.g. 182.4" autocomplete="off"></div>
+  <p class="meta" id="wInfo"></p>
+  <nav class="rail"><button class="btn primary" id="wGo">Save weight</button></nav>
+</section>
+
+<section id="log" class="screen hidden" data-screen="log">
+  <h1 id="logH">Today</h1>
+  <div class="list" id="list"></div>
+</section>
+
+<div id="toast" class="toast hidden" role="status"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
