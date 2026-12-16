@@ -299,7 +299,7 @@ $('#qGo').addEventListener('click', async () => {
 /* ---------- passcode ---------- */
 $('#pGo').addEventListener('click', () => {
   const v = $('#pIn').value.trim(); if (!v) return $('#pIn').focus();
-  try { localStorage.setItem(PKEY, v); toast('Passcode saved'); history.back(); } catch (e) { toast('Could not save on the glasses'); }
+  try { localStorage.setItem(PKEY, v); toast('Passcode saved'); history.back(); setTimeout(() => syncSteps(true), 300); } catch (e) { toast('Could not save on the glasses'); }
 });
 
 /* ---------- render ---------- */
@@ -331,13 +331,36 @@ function render(name) {
   if (name === 'body') {
     $('#sIn').value = data.days[d]?.steps ?? ''; $('#wIn').value = data.days[d]?.weight ?? '';
     const P = tg.P;
-    $('#bInfo').textContent = `Target ${fmt(tg.k)} kcal. ${tg.t}. ` + (P.trend == null ? 'Weigh in each morning after the bathroom.' : `Trend ${P.trend.toFixed(1)} lb.` + (P.last ? ` Losing ${P.last.rate.toFixed(2)} lb a week.` : ' First check-in after 14 days of weigh-ins and food logs.'));
+    $('#bInfo').textContent = (syncInfo ? syncInfo + ' ' : '') + `Target ${fmt(tg.k)} kcal. ${tg.t}. ` + (P.trend == null ? 'Weigh in each morning after the bathroom.' : `Trend ${P.trend.toFixed(1)} lb.` + (P.last ? ` Losing ${P.last.rate.toFixed(2)} lb a week.` : ' First check-in after 14 days of weigh-ins and food logs.'));
   }
   if (name === 'pass') { $('#pIn').value = ''; $('#pInfo').textContent = getPass() ? 'A passcode is saved. Type a new one to replace it.' : 'Typed once, then saved on these glasses.'; }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else { render(current()); if (current() === 'cam') startCam(); } });
 
+/* ---------- steps from iPhone (Shortcut sends them to the server) ---------- */
+let lastSync = 0, syncInfo = '';
+async function syncSteps(force) {
+  const passcode = getPass(); if (!passcode || (!force && Date.now() - lastSync < 60000)) return;
+  lastSync = Date.now();
+  try {
+    const r = await fetch('api/health', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get', passcode }) });
+    if (!r.ok) { syncInfo = r.status === 503 ? 'Step sync is not set up yet.' : ''; return; }
+    const j = await r.json(), cut = addDays(today(), -60); let changed = false;
+    for (const [d, s] of Object.entries(j.days || {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < cut || d > today() || !(s >= 0)) continue;
+      const o = data.days[d] || {};
+      if (o.steps == null || s > o.steps) { data.days[d] = { ...o, steps: s, ssrc: 'health' }; changed = true; }
+    }
+    const at = j.at?.[today()];
+    syncInfo = at ? `Steps from iPhone at ${new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.` : 'No steps from iPhone yet today.';
+    if (changed) save();
+    if (changed || current() === 'body') render(current());
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSteps(); });
+
 history.replaceState({ s: 'home', d: 0 }, '');
 show('home');
 $('#goAdd').focus();
+syncSteps(true);
 })();
