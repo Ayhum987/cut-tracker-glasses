@@ -2,7 +2,8 @@
 // Keeps the Anthropic API key on the server. Needs two environment variables in Vercel:
 //   ANTHROPIC_API_KEY  your Anthropic API key
 //   APP_PASSCODE       any passcode you choose; you type it once on the glasses
-const MODEL = process.env.AI_MODEL || 'claude-sonnet-5-5';
+const MODEL = process.env.AI_MODEL || 'claude-opus-5-5';
+const EFFORT = process.env.AI_EFFORT || 'medium';
 
 const RULES = `Estimate like a registered dietitian. Use USDA FoodData Central values, or the brand's published numbers for chain restaurants and packaged foods. Judge portion size from visual cues (a dinner plate is about 10 to 11 inches, a fork about 7 inches, a soda can 12 oz). Count hidden calories such as cooking oil, butter, sauces, dressings and sugary drinks. Round kcal to the nearest 5 and grams to whole numbers. Make sure kcal roughly equals protein*4 + carbs*4 + fat*9. Do not use dashes in any text.`;
 const ITEMS_SHAPE = `Reply with JSON only, shaped exactly like {"items":[{"name":"short food name","portion":"amount you assumed","kcal":0,"protein":0,"carbs":0,"fat":0}],"confidence":"high|medium|low","assumptions":"one short plain sentence"}.`;
@@ -11,7 +12,7 @@ async function claude(content, system, maxTokens = 900) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages: [{ role: 'user', content }] })
+    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages: [{ role: 'user', content }], output_config: { effort: EFFORT } })
   });
   const j = await r.json();
   if (!r.ok) throw new Error(j?.error?.message || `AI error ${r.status}`);
