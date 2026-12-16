@@ -1,0 +1,6 @@
+{
+  "name": "cut-tracker-glasses",
+  "private": true,
+  "type": "module",
+  "description": "Cut tracker web app for Meta Ray-Ban Display, with a Vercel function for AI food estimates"
+}

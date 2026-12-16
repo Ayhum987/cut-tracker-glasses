@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta name="description" content="Cut tracker for Meta Ray-Ban Display: see calories and protein left today, and log food, steps and morning weight.">
+<meta name="description" content="Cut tracker for Meta Ray-Ban Display: calories and protein left today, AI meal photo estimates, nutrition label and barcode scanning, and quick logging of steps and morning weight.">
 <meta name="mrbd-web-app-capable" content="yes">
 <title>Cut tracker</title>
 <link rel="icon" type="image/png" href="icon.png">
@@ -19,43 +19,66 @@
     <div class="bar"><i id="kBar"></i></div>
     <div class="row2">
       <div><b id="pLeft">180 g</b><span id="pLbl">protein left</span></div>
-      <div><b id="tgt">2,200</b><span>target</span></div>
+      <div><b id="kEat">0</b><span>kcal eaten</span></div>
     </div>
     <p class="meta" id="sub">No steps saved yet</p>
   </div>
   <nav class="rail">
-    <button class="btn primary" data-go="add">Add food</button>
-    <button class="btn" data-go="steps">Steps</button>
-    <button class="btn" data-go="weight">Weight</button>
-    <button class="btn" data-go="log">Log</button>
+    <button class="btn primary" id="goAdd" data-go="add">Add food</button>
+    <button class="btn" id="goLog" data-go="log">Log</button>
+    <button class="btn" id="goBody" data-go="body">Body</button>
+    <button class="btn" id="goAsk" data-go="ask">Ask</button>
   </nav>
 </section>
 
 <section id="add" class="screen hidden" data-screen="add">
   <h1>Add food</h1>
-  <div class="form">
-    <label for="fName">Food</label><input id="fName" type="text" placeholder="e.g. chicken bowl" autocomplete="off">
-    <div class="two">
-      <div><label for="fK">Calories</label><input id="fK" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
-      <div><label for="fP">Protein g</label><input id="fP" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
-    </div>
+  <div class="grid2">
+    <button class="btn tile primary" id="goMeal" data-cam="meal"><b>Snap meal</b><span>AI estimate</span></button>
+    <button class="btn tile" id="goLabel" data-cam="label"><b>Label</b><span>Most exact</span></button>
+    <button class="btn tile" id="goBar" data-cam="barcode"><b>Barcode</b><span>Free lookup</span></button>
+    <button class="btn tile" id="goType" data-go="type"><b>Type it</b><span>Describe or numbers</span></button>
   </div>
   <div class="recent" id="recent"></div>
-  <nav class="rail"><button class="btn primary" id="addGo">Add</button></nav>
 </section>
 
-<section id="steps" class="screen hidden" data-screen="steps">
-  <h1>Steps today</h1>
-  <div class="form"><label for="sIn">Steps</label><input id="sIn" type="text" inputmode="numeric" placeholder="e.g. 8400" autocomplete="off"></div>
-  <p class="meta" id="sInfo"></p>
-  <nav class="rail"><button class="btn primary" id="sGo">Save steps</button></nav>
+<section id="cam" class="screen hidden" data-screen="cam">
+  <h1 id="camH">Snap meal</h1>
+  <div class="viewer"><video id="video" playsinline muted autoplay></video><p id="camMsg" class="camMsg">Starting camera…</p></div>
+  <nav class="rail"><button class="btn primary" id="snap">Snap</button></nav>
 </section>
 
-<section id="weight" class="screen hidden" data-screen="weight">
-  <h1>Morning weight</h1>
-  <div class="form"><label for="wIn">Pounds</label><input id="wIn" type="text" inputmode="decimal" placeholder="e.g. 182.4" autocomplete="off"></div>
-  <p class="meta" id="wInfo"></p>
-  <nav class="rail"><button class="btn primary" id="wGo">Save weight</button></nav>
+<section id="type" class="screen hidden" data-screen="type">
+  <h1>Type it</h1>
+  <div class="form">
+    <label for="tTxt">What did you eat? (AI estimate)</label><input id="tTxt" type="text" placeholder="e.g. Chipotle chicken bowl" autocomplete="off">
+    <div class="two">
+      <div><label for="tK">Or calories</label><input id="tK" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div><label for="tP">Protein g</label><input id="tP" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+    </div>
+    <label for="tCode">Or barcode number</label><input id="tCode" type="text" inputmode="numeric" placeholder="digits under the bars" autocomplete="off">
+  </div>
+  <nav class="rail"><button class="btn primary" id="tGo">Continue</button></nav>
+</section>
+
+<section id="review" class="screen hidden" data-screen="review">
+  <h1 id="revH">Check it</h1>
+  <div class="list" id="revList"></div>
+  <div class="two fixrow"><input id="revFix" type="text" placeholder="Fix: e.g. half the rice" autocomplete="off"><button class="btn" id="revFixGo">Fix with AI</button></div>
+  <nav class="rail"><button class="btn primary" id="revAdd">Add to log</button></nav>
+</section>
+
+<section id="edit" class="screen hidden" data-screen="edit">
+  <h1 id="edH">Edit</h1>
+  <div class="form">
+    <input id="eName" type="text" placeholder="Food" autocomplete="off" aria-label="Food name">
+    <div class="two">
+      <div><label for="eK">Calories</label><input id="eK" type="text" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="eP">Protein g</label><input id="eP" type="text" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <div class="two fixrow"><input id="eFix" type="text" placeholder="Fix: e.g. it was 2 slices" autocomplete="off"><button class="btn" id="eFixGo">Fix with AI</button></div>
+  </div>
+  <nav class="rail"><button class="btn primary" id="eSave">Save</button><button class="btn" id="eDel">Delete</button></nav>
 </section>
 
 <section id="log" class="screen hidden" data-screen="log">
@@ -63,6 +86,32 @@
   <div class="list" id="list"></div>
 </section>
 
+<section id="body" class="screen hidden" data-screen="body">
+  <h1>Body</h1>
+  <div class="form">
+    <div class="two">
+      <div><label for="sIn">Steps today</label><input id="sIn" type="text" inputmode="numeric" placeholder="e.g. 8400" autocomplete="off"></div>
+      <div><label for="wIn">Morning weight lb</label><input id="wIn" type="text" inputmode="decimal" placeholder="e.g. 182.4" autocomplete="off"></div>
+    </div>
+  </div>
+  <p class="meta" id="bInfo"></p>
+  <nav class="rail"><button class="btn primary" id="bGo">Save</button><button class="btn" id="goPass" data-go="pass">AI passcode</button></nav>
+</section>
+
+<section id="ask" class="screen hidden" data-screen="ask">
+  <h1>Ask</h1>
+  <div class="two fixrow"><input id="qIn" type="text" placeholder="e.g. what should I eat for dinner?" autocomplete="off" aria-label="Question"><button class="btn primary" id="qGo">Ask</button></div>
+  <div class="answer" id="ans"><p class="meta">Ask about your day. It knows what you logged, your targets, steps and weight.</p></div>
+</section>
+
+<section id="pass" class="screen hidden" data-screen="pass">
+  <h1>AI passcode</h1>
+  <div class="form"><label for="pIn">The passcode you set as APP_PASSCODE in Vercel</label><input id="pIn" type="text" autocomplete="off"></div>
+  <p class="meta" id="pInfo">Typed once, then saved on these glasses.</p>
+  <nav class="rail"><button class="btn primary" id="pGo">Save passcode</button></nav>
+</section>
+
+<div id="busy" class="busy hidden" role="status"></div>
 <div id="toast" class="toast hidden" role="status"></div>
 </main>
 <script src="app.js"></script>
